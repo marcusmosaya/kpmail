@@ -1,0 +1,127 @@
+services:
+  postgres:
+    build: ./docker/postgres
+    container_name: kpmail-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kpmail
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    build: ./docker/redis
+    container_name: kpmail-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  mail:
+    build: ./docker/mail
+    container_name: kpmail-mail
+    ports:
+      - "1025:1025"
+      - "1080:1080"
+      - "1587:587"
+      - "1143:143"
+    environment:
+      POSTFIX_RELAY_HOST: ${SMTP_RELAY_HOST:-}
+      POSTFIX_RELAY_PORT: ${SMTP_RELAY_PORT:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: kpmail-app
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/kpmail
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      IMAP_HOST: mail
+      IMAP_PORT: 143
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    volumes:
+      - ./app:/app/app
+      - ./alembic:/app/alembic
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
+
+  worker:
+    build: .
+    container_name: kpmail-worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/kpmail
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      IMAP_HOST: mail
+      IMAP_PORT: 143
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    volumes:
+      - ./app:/app/app
+    command: celery -A app.workers.tasks worker --loglevel=info
+    restart: unless-stopped
+
+  beat:
+    build: .
+    container_name: kpmail-beat
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/kpmail
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      IMAP_HOST: mail
+      IMAP_PORT: 143
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    volumes:
+      - ./app:/app/app
+    command: celery -A app.workers.tasks beat --loglevel=info
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

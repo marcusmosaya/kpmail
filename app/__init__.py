@@ -1,0 +1,1 @@
+"""KPMail application package."""

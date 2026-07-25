@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPMail</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+    .app { display: flex; height: 100vh; }
+    .sidebar { width: 240px; background: #1a1a2e; color: #fff; padding: 20px; display: flex; flex-direction: column; }
+    .sidebar h1 { font-size: 20px; margin-bottom: 24px; color: #e94560; }
+    .sidebar nav a { display: block; color: #ccc; text-decoration: none; padding: 10px 12px; border-radius: 6px; margin-bottom: 4px; }
+    .sidebar nav a:hover, .sidebar nav a.active { background: #16213e; color: #fff; }
+    .main { flex: 1; display: flex; flex-direction: column; }
+    .header { background: #fff; padding: 12px 24px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+    .header h2 { font-size: 18px; color: #1a1a2e; }
+    .content { flex: 1; padding: 24px; overflow-y: auto; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .btn { background: #e94560; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .btn:hover { background: #c81e45; }
+    .btn-secondary { background: #16213e; }
+    .btn-secondary:hover { background: #0f3460; }
+    .input { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; margin-bottom: 12px; }
+    .label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { font-size: 12px; text-transform: uppercase; color: #888; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+    .badge-success { background: #d4edda; color: #155724; }
+    .badge-warning { background: #fff3cd; color: #856404; }
+    .badge-danger { background: #f8d7da; color: #721c24; }
+    .form-group { margin-bottom: 16px; }
+    .form-row { display: flex; gap: 12px; }
+    .form-row > div { flex: 1; }
+    .error { color: #e94560; font-size: 13px; margin-top: 4px; }
+    .success { color: #28a745; font-size: 13px; margin-top: 4px; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 16px; }
+    .toolbar input { flex: 1; }
+    .email-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; cursor: pointer; border-bottom: 1px solid #eee; }
+    .email-item:hover { background: #f8f9fa; }
+    .email-item.unread { font-weight: 600; }
+    .email-subject { flex: 1; }
+    .email-date { font-size: 12px; color: #888; }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal { background: #fff; border-radius: 8px; padding: 24px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+    .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 6px; color: #fff; z-index: 2000; }
+    .toast-success { background: #28a745; }
+    .toast-error { background: #e94560; }
+    .spinner { border: 3px solid #f3f3f3; border-top: 3px solid #e94560; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; margin: 20px auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" src="../src/App.jsx"></script>
+</body>
+</html>
